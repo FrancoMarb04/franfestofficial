@@ -951,3 +951,43 @@ html.atardecer #form-status[data-error="false"] {
     transition: none;
   }
 }
+
+/* ==========================================================
+   16. BLINDAJE CONTRA DESBORDE HORIZONTAL
+   Evita que algo más ancho que la pantalla ensanche la página.
+   ========================================================== */
+
+/* El body ya tiene overflow-x; el html también, para los celulares que lo ignoran */
+html {
+  overflow-x: clip;
+}
+
+/* La columna nunca crece más que la pantalla */
+main {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+main > *,
+#muro-grid > *,
+#regalos-grid > *,
+.encuesta-lista > *,
+.qa-list > * {
+  min-width: 0;
+}
+
+/* Textos largos sin espacios se parten en vez de ensanchar la página */
+.dedicatoria-autor,
+.dedicatoria-texto,
+.regalo-titulo,
+.encuesta-nombre,
+.qa-item summary,
+.qa-item p,
+#form-status,
+#encuesta-status {
+  overflow-wrap: anywhere;
+}
+
+img,
+iframe {
+  max-width: 100%;
+}
