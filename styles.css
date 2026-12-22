@@ -1,0 +1,953 @@
+/* ==========================================================
+   STYLES.CSS — Pool Party · Fiesta de Fran
+   ==========================================================
+   ÍNDICE
+    1. Variables (paleta y texto)
+    2. Base (reset, html, body)
+    3. Fondo (degradado, atardecer, decoración)
+    4. Layout general (main, secciones, títulos)
+    5. Componentes compartidos (botones, "cristal")
+    6. Portada y cuenta regresiva
+    7. Ubicación (mapa)
+    8. Mesa de regalos
+    9. Confirmación (formulario)
+   10. Muro de dedicatorias
+   11. Encuesta
+   12. Preguntas frecuentes (Q&A)
+   13. Aparición de secciones al hacer scroll
+   14. Pantallas táctiles y celular
+   15. Accesibilidad: movimiento reducido
+
+   Fuentes (se cargan desde Google Fonts en el <head>):
+     Chango  → títulos y números
+     Fredoka → textos pequeños
+
+   app.js controla dos cosas de este archivo:
+     --sunset (en <html>)  → opacidad del atardecer, de 0 a 1
+     .atardecer (en <html>)→ pasa el texto de azul a blanco
+   ========================================================== */
+
+
+/* ==========================================================
+   1. VARIABLES
+   ========================================================== */
+:root {
+  /* Paleta */
+  --primary: #0284c7;
+  --primary-dark: #0369a1;
+  --accent: #f97316;          /* naranja: botones y detalles */
+  --rosa: #ff5c8a;            /* título de la portada */
+  --cafe: #3b2f2f;            /* contornos y sombras duras */
+  --amarillo: #fad766;        /* números de la cuenta regresiva */
+  --border-soft: #bae6fd;
+
+  /* Texto fijo (no cambia con el scroll) */
+  --text-main: #0f172a;
+  --text-muted: #475569;
+
+  /* Texto que cambia con el scroll: azul de día → blanco en el atardecer */
+  --txt: #0c4a6e;
+  --txt-title: #075985;
+  --txt-muted: #0c4a6e;
+
+  /* Sombra para leer el texto blanco sobre el atardecer */
+  --sombra-atardecer: 0 2px 10px rgba(49, 46, 129, 0.45);
+}
+
+/* app.js agrega la clase "atardecer" al pasar cierto punto del scroll */
+html.atardecer {
+  --txt: #ffffff;
+  --txt-title: #ffffff;
+  --txt-muted: rgba(255, 255, 255, 0.92);
+}
+
+
+/* ==========================================================
+   2. BASE
+   ========================================================== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;   /* evita que iPhone agrande textos al girar */
+  text-size-adjust: 100%;
+}
+
+body {
+  position: relative;               /* #decor se acomoda sobre toda la altura */
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--txt);
+  background: #e0f2fe;              /* respaldo: el degradado real va en body::before */
+  overflow-x: hidden;               /* sin scroll lateral (título inclinado, decoración) */
+  overflow-x: clip;
+}
+
+/* Toques más ágiles en celular, sin el destello gris */
+button, a, summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* ==========================================================
+   3. FONDO
+   Capas, de atrás hacia adelante:
+     body::before (-3) → degradado azul alberca → blanco
+     body::after  (-2) → degradado de atardecer (su opacidad la mueve app.js)
+     #decor       (-1) → PNGs sueltos
+     contenido         → secciones
+   ========================================================== */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 100vh;
+  height: 100lvh;                   /* estable cuando la barra del navegador sube o baja */
+  pointer-events: none;
+}
+
+body::before {
+  z-index: -3;
+  background: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 30%, #bae6fd 65%, #ffffff 100%);
+}
+
+body::after {
+  z-index: -2;
+  background: linear-gradient(
+    180deg,
+    #312e81 0%,
+    #7c3aed 22%,
+    #ec4899 50%,
+    #f97316 78%,
+    #fde047 100%
+  );
+  opacity: var(--sunset, 0);
+  will-change: opacity;
+}
+
+/* Decoración: la capa y las imágenes las crea app.js (crearDecoracion) */
+#decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;                 /* evita scroll horizontal */
+  pointer-events: none;
+}
+
+.decor-item {
+  position: absolute;
+  height: auto;
+  opacity: var(--op, 0.5);
+  rotate: var(--rot, 0deg);
+  filter: drop-shadow(0 6px 10px rgba(3, 105, 161, 0.25));
+  user-select: none;
+  animation: flotar var(--dur, 8s) ease-in-out infinite alternate;
+}
+
+@keyframes flotar {
+  from { translate: 0 -10px; }
+  to   { translate: 0 14px; }
+}
+
+
+/* ==========================================================
+   4. LAYOUT GENERAL
+   Las secciones no tienen recuadro: el texto va directo sobre el degradado.
+   ========================================================== */
+main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 16px 96px;
+  display: grid;
+}
+
+.section {
+  padding: 72px 8px;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.45rem, 3.5vw, 2rem);
+}
+
+.section-lead {
+  margin: -10px 0 20px;             /* párrafo de apoyo bajo el título */
+}
+
+label {
+  font-weight: 600;
+}
+
+/* Colores de texto: cambian de azul a blanco con el atardecer */
+.section h2 {
+  color: var(--txt-title);
+}
+
+.section label,
+.section-lead {
+  color: var(--txt-muted);
+}
+
+.section h2,
+.section label,
+.section-lead {
+  transition: color 0.5s ease, text-shadow 0.5s ease;
+}
+
+/* Con el atardecer, el texto blanco lleva sombra para leerse bien */
+html.atardecer .section h2,
+html.atardecer .section label,
+html.atardecer .section-lead,
+html.atardecer .qa-item,
+html.atardecer #encuesta-status {
+  text-shadow: var(--sombra-atardecer);
+}
+
+
+/* ==========================================================
+   5. COMPONENTES COMPARTIDOS
+   ========================================================== */
+
+/* ---- Botón principal ---- */
+.btn {
+  display: inline-block;
+  background: var(--accent);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.3);
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover {
+  background: #ea580c;
+  transform: translateY(-2px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---- Efecto "cristal azulado": datos del evento y cuenta regresiva ---- */
+.detail-item,
+.countdown-item {
+  background: rgba(2, 132, 199, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 6px 18px rgba(3, 105, 161, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+
+/* ==========================================================
+   6. PORTADA Y CUENTA REGRESIVA
+   ========================================================== */
+#hero {
+  min-height: 92svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 8px;
+  text-align: center;
+  color: #ffffff;
+}
+
+/* Título: rosa con contorno y extrusión 3D en café (estilo "Splish Splash") */
+#hero h1 {
+  margin: 0 auto;
+  max-width: 5.2em;                 /* fuerza "POOL" arriba y "PARTY" abajo */
+  font-family: "Chango", "Arial Black", system-ui, sans-serif;
+  font-weight: 400;                 /* Chango ya es gruesa; evita negrita falsa */
+  font-size: clamp(3.2rem, 14vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  color: var(--rosa);
+  transform: rotate(-3deg);
+  text-shadow:
+    1px 1px 0 var(--cafe),
+    2px 2px 0 var(--cafe),
+    3px 3px 0 var(--cafe),
+    4px 4px 0 var(--cafe),
+    5px 5px 0 var(--cafe),
+    6px 6px 0 var(--cafe),
+    7px 7px 0 var(--cafe),
+    8px 8px 0 var(--cafe),
+    10px 14px 22px rgba(3, 105, 161, 0.45);   /* sombra suave al final */
+  -webkit-text-stroke: 2px var(--cafe);
+  paint-order: stroke fill;
+}
+
+/* Subtítulo: letras pequeñas, mayúsculas, inclinadas como el título */
+#hero .subtitle {
+  margin: 26px 0 32px;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 3vw, 1.35rem);
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--cafe);
+  transform: rotate(-3deg);
+}
+
+/* ---- Cuenta regresiva ---- */
+.countdown {
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 2.5vw, 16px);
+  margin: 0 auto 32px;
+}
+
+/* NUEVO: sin esto, display:flex anula el atributo hidden que pone app.js al llegar a cero */
+.countdown[hidden] {
+  display: none;
+}
+
+.countdown-item {
+  min-width: clamp(62px, 17vw, 92px);
+  padding: 12px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border-radius: 14px;
+}
+
+.countdown-num {
+  font-family: "Chango", "Arial Black", system-ui, sans-serif;
+  font-size: clamp(1.6rem, 7vw, 2.6rem);
+  line-height: 1.1;
+  color: var(--amarillo);
+  font-variant-numeric: tabular-nums;   /* evita que los números "bailen" */
+  text-shadow: 2px 2px 0 var(--cafe);
+}
+
+.countdown-label {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+}
+
+/* Aviso que reemplaza la cuenta cuando llega la hora */
+.countdown-fin {
+  margin: 0 0 32px;
+  font-family: "Chango", system-ui, sans-serif;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  color: var(--amarillo);
+  text-shadow: 2px 2px 0 var(--cafe);
+}
+
+/* ---- Datos del evento (fecha, hora, dress code) ---- */
+.event-details dl {
+  margin: 0 auto 32px;
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  text-align: left;
+}
+
+.detail-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.detail-item dt {
+  margin-bottom: 4px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+
+.detail-item dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+
+/* ==========================================================
+   7. UBICACIÓN (MAPA 360°)
+   ========================================================== */
+.map-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 18px;
+  background: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.22);
+  overflow: hidden;
+}
+
+.map-wrapper iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Cubierta táctil: la crea app.js (iniciarMapaTactil); un toque la quita */
+.map-cubierta {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: rgba(3, 105, 161, 0.35);
+  color: #ffffff;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+
+/* ==========================================================
+   8. MESA DE REGALOS
+   ========================================================== */
+#regalos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.regalo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+/* Imagen, o el enlace que la envuelve */
+.regalo-media {
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.regalo-imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;              /* las fotos de producto no se recortan */
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+/* Recuadro de reemplazo (sin imagen o imagen rota) */
+.regalo-imagen--vacia {
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  background: #e2e8f0;
+}
+
+.regalo-titulo {
+  margin: 0;
+  font-size: 1.08rem;
+  color: var(--primary-dark);
+}
+
+.regalo-precio {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+.regalo-link {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.regalo-link:hover {
+  color: var(--primary-dark);
+}
+
+.regalo-estado {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.btn-regalo {
+  margin-top: auto;                 /* empuja el botón al fondo de la tarjeta */
+  padding: 9px 14px;
+  font-size: 0.9rem;
+}
+
+.btn-regalo:disabled {
+  background: #94a3b8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Regalo ya apartado: tarjeta apagada */
+.regalo-card.apartado {
+  background: #f1f5f9;
+  opacity: 0.78;
+}
+
+.regalo-card.apartado .regalo-imagen {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+
+/* ==========================================================
+   9. CONFIRMACIÓN (FORMULARIO)
+   ========================================================== */
+#rsvp-form {
+  display: grid;
+  gap: 16px;
+}
+
+.form-group {
+  display: grid;
+  gap: 6px;
+}
+
+input[type="text"],
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text-main);
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+input[type="text"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+/* Mensaje de éxito o error (lo escribe app.js en data-error) */
+#form-status {
+  margin: 4px 0 0;
+  min-height: 1.4em;
+  font-weight: 600;
+  transition: color 0.5s ease;
+}
+
+#form-status[data-error="true"]  { color: #dc2626; }
+#form-status[data-error="false"] { color: #0d9488; }
+
+/* Versión legible sobre el atardecer */
+html.atardecer #form-status[data-error="true"] {
+  color: #fecaca;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+html.atardecer #form-status[data-error="false"] {
+  color: #bbf7d0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+
+/* ==========================================================
+   10. MURO DE DEDICATORIAS
+   ========================================================== */
+#muro-empty {
+  margin: 0;
+  padding: 18px;
+  text-align: center;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px dashed rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+}
+
+#muro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.dedicatoria-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-top: 5px solid var(--primary);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  animation: popIn 0.25s ease-out;
+}
+
+.dedicatoria-autor {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--primary-dark);
+}
+
+.dedicatoria-texto {
+  margin: 0;
+  color: var(--text-main);
+  white-space: pre-wrap;            /* respeta los saltos de línea */
+  word-break: break-word;
+}
+
+.dedicatoria-fecha {
+  margin-top: auto;
+  font-size: 0.8rem;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+/* ==========================================================
+   11. ENCUESTA
+   ========================================================== */
+.encuesta-lista {
+  display: grid;
+  gap: 10px;
+  max-width: 720px;
+}
+
+.encuesta-opcion {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  text-align: left;
+  color: #0c4a6e;                   /* fijo: la tarjeta es blanca de día y de noche */
+  background: #ffffff;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.encuesta-opcion:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
+}
+
+.encuesta-opcion:focus-visible {
+  outline: 3px dashed var(--accent);
+  outline-offset: 3px;
+}
+
+/* Barra de porcentaje al fondo del botón */
+.encuesta-barra {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: linear-gradient(90deg, rgba(250, 215, 102, 0.8), rgba(249, 115, 22, 0.55));
+  transition: width 0.5s ease;
+}
+
+.encuesta-nombre,
+.encuesta-conteo {
+  position: relative;               /* para quedar encima de la barra */
+}
+
+.encuesta-conteo {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.encuesta-opcion.votada {
+  border-color: var(--accent);      /* la opción por la que votaste */
+}
+
+.encuesta-opcion.lider .encuesta-nombre {
+  font-family: "Chango", system-ui, sans-serif;
+  font-weight: 400;
+}
+
+#encuesta-status {
+  margin: 14px 0 0;
+  min-height: 1.4em;
+  font-weight: 600;
+  color: var(--txt-muted);
+  transition: color 0.5s ease;
+}
+
+
+/* ==========================================================
+   12. PREGUNTAS FRECUENTES (Q&A)
+   ========================================================== */
+.qa-list {
+  max-width: 720px;
+}
+
+.qa-item {
+  /* El primer borde es respaldo para navegadores sin color-mix */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+  border-bottom: 1px solid color-mix(in srgb, var(--txt) 35%, transparent);
+  transition: border-color 0.5s ease;
+}
+
+.qa-item summary {
+  position: relative;
+  padding: 18px 44px 18px 0;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--txt-title);
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.5s ease;
+}
+
+.qa-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.qa-item summary:hover {
+  color: var(--accent);
+}
+
+.qa-item summary:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Signo + / − */
+.qa-item summary::after {
+  content: "+";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  translate: 0 -50%;
+  font-family: "Chango", system-ui, sans-serif;
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+
+.qa-item[open] summary::after {
+  content: "−";
+}
+
+.qa-item p {
+  margin: 0 0 18px;
+  padding-right: 44px;
+  color: var(--txt-muted);
+  animation: qaAbrir 0.3s ease-out;
+}
+
+@keyframes qaAbrir {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* ==========================================================
+   13. APARICIÓN DE SECCIONES AL HACER SCROLL
+   app.js agrega .reveal a cada sección y .is-visible al entrar en pantalla.
+   ========================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px) scale(0.98);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Los datos del evento entran uno tras otro */
+.reveal .detail-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.is-visible .detail-item {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal.is-visible .detail-item:nth-child(1) { transition-delay: 0.25s; }
+.reveal.is-visible .detail-item:nth-child(2) { transition-delay: 0.4s; }
+.reveal.is-visible .detail-item:nth-child(3) { transition-delay: 0.55s; }
+
+
+/* ==========================================================
+   14. PANTALLAS TÁCTILES Y CELULAR
+   ========================================================== */
+
+/* Sin mouse: los efectos hover no se quedan "pegados" tras tocar */
+@media (hover: none) {
+  .btn:not(:disabled):hover {
+    background: var(--accent);
+    transform: none;
+  }
+
+  .encuesta-opcion:hover {
+    transform: none;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  }
+
+  .qa-item summary:hover {
+    color: var(--txt-title);
+  }
+
+  .invitado-card:hover {            /* solo si usas la sección de invitados */
+    transform: rotate(var(--rot, 0deg));
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+  }
+}
+
+/* Celulares */
+@media (max-width: 520px) {
+  main {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .section {
+    padding: 48px 4px;
+  }
+
+  #hero {
+    padding: 36px 4px;
+  }
+
+  /* Título con extrusión más corta para que no se salga */
+  #hero h1 {
+    text-shadow:
+      1px 1px 0 var(--cafe),
+      2px 2px 0 var(--cafe),
+      3px 3px 0 var(--cafe),
+      4px 4px 0 var(--cafe),
+      5px 5px 0 var(--cafe),
+      6px 6px 12px rgba(3, 105, 161, 0.4);
+    -webkit-text-stroke: 1.5px var(--cafe);
+  }
+
+  /* Mapa más alto y fácil de manejar con el dedo */
+  .map-wrapper {
+    aspect-ratio: auto;
+    height: 60svh;
+    min-height: 320px;
+    max-height: 480px;
+  }
+
+  /* Botones cómodos de tocar (44 px mínimo) */
+  .btn,
+  .btn-regalo {
+    min-height: 44px;
+  }
+
+  /* Encuesta: los nombres largos se parten en vez de empujar el conteo */
+  .encuesta-opcion {
+    padding: 14px;
+  }
+
+  .encuesta-nombre {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Q&A */
+  .qa-item summary {
+    font-size: 1.02rem;
+  }
+
+  .qa-item p {
+    padding-right: 0;
+  }
+
+  /* Decoración más liviana */
+  .decor-item {
+    filter: none;
+  }
+
+  /* Invitados especiales (solo si usas esa sección) */
+  #invitados-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 12px;
+  }
+
+  .invitado-card {
+    padding: 8px 8px 12px;
+  }
+
+  .invitado-apodo {
+    font-size: 1.05rem;
+  }
+
+  .invitado-nota {
+    font-size: 1rem;
+  }
+}
+
+
+/* ==========================================================
+   15. ACCESIBILIDAD: MOVIMIENTO REDUCIDO
+   Si el dispositivo lo pide, se apagan animaciones y transiciones.
+   Va al final para ganarle a todas las reglas anteriores.
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal .detail-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .decor-item,
+  .qa-item p {
+    animation: none;
+  }
+
+  .encuesta-opcion,
+  .encuesta-barra {
+    transition: none;
+  }
+}

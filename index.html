@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Invitación a la Pool Party — Fiesta de Fran">
+  <meta name="theme-color" content="#0ea5e9">
+  <title>Pool Party — FranFest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+   <div id="decor" aria-hidden="true"></div>
+
+  <main>
+
+    <!-- 1. PORTADA -->
+    <section id="hero" class="section">
+      <header class="hero-content">
+        <h1>POOL PARTY</h1>
+        <p class="subtitle">FranFest</p>
+      </header>
+
+      <div id="countdown" class="countdown" role="timer" aria-label="Tiempo restante para la fiesta">
+        <div class="countdown-item">
+          <span class="countdown-num" id="cd-dias">00</span>
+          <span class="countdown-label">Días</span>
+        </div>
+        <div class="countdown-item">
+          <span class="countdown-num" id="cd-horas">00</span>
+          <span class="countdown-label">Horas</span>
+        </div>
+        <div class="countdown-item">
+          <span class="countdown-num" id="cd-minutos">00</span>
+          <span class="countdown-label">Min</span>
+        </div>
+        <div class="countdown-item">
+          <span class="countdown-num" id="cd-segundos">00</span>
+          <span class="countdown-label">Seg</span>
+        </div>
+      </div>
+      <p id="countdown-fin" class="countdown-fin" hidden>¡La fiesta ya empezó! 🏊</p>
+
+      <div class="event-details">
+        <dl>
+          <div class="detail-item">
+            <dt>Fecha</dt>
+            <dd><time datetime="2026-12-19">Sábado 30 de Enero</time></dd>
+          </div>
+          <div class="detail-item">
+            <dt>Hora</dt>
+            <dd><time datetime="14:00">6:00 p. m.</time></dd>
+          </div>
+          <div class="detail-item">
+            <dt>Dress Code</dt>
+            <dd>Pisto Obligatorio </dd>
+          </div>
+        </dl>
+      </div>
+
+      <a href="#ubicacion" class="btn btn-scroll">Ver ubicación</a>
+    </section>
+
+    <!-- 2. UBICACIÓN / MAPA 360° -->
+    <section id="ubicacion" class="section">
+      <h2>El Spot...</h2>
+
+      <div class="map-wrapper">
+        <!-- Reemplaza el valor de src con la URL del embed de Google Maps Street View 360° -->
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!4v1796279103538!6m8!1m7!1s1J1vNmthejBfWgN_ex6WNw!2m2!1d20.09833442290665!2d-98.7085923327242!3f148.91398258977148!4f1.333917301414587!5f0.4000000000000002"          title="Mapa 360° con la ubicación de la fiesta"
+          width="600"
+          height="450"
+          style="border:0;"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+
+      <a
+        id="btn-maps"
+        class="btn"
+        href="https://maps.app.goo.gl/hjocDKHopzBkMvmC8?g_st=aw"
+        target="_blank"
+        rel="noopener noreferrer">
+        Abrir en Google Maps
+      </a>
+
+    </section> 
+      <section id="regalos" class="section">
+      <h2>Mesa de regalos</h2>
+      <p class="section-lead">Elige algo humilde para Fran y apártalo antes de que te lo ganen.</p>
+
+      <div id="regalos-grid"></div>
+    </section>
+
+    <!-- 3. CONFIRMACIÓN DE ASISTENCIA -->
+    <section id="rsvp" class="section">
+      <h2>Confirma tu asistencia</h2>
+
+      <form id="rsvp-form" novalidate>
+        <div class="form-group">
+          <label for="input-nombre">Tu nombre o apodo</label>
+          <input type="text" id="input-nombre" name="nombre" autocomplete="nickname" required>
+        </div>
+
+        <div class="form-group">
+          <label for="input-mensaje">Déjale un mensaje o dedicatoria a Fran</label>
+          <textarea id="input-mensaje" name="mensaje" rows="4" required></textarea>
+        </div>
+
+        <button type="submit" id="btn-confirmar" class="btn">Confirmar y dejar mensaje</button>
+
+        <p id="form-status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- 4. MURO DE DEDICATORIAS -->
+    <section id="muro" class="section">
+      <h2>Muro de dedicatorias para Fran</h2>
+
+      <p id="muro-empty">Aún no hay mensajes. ¡Sé el primero en escribirle algo a Fran!</p>
+
+      <div id="muro-grid"></div>
+    </section>
+
+     <!-- ENCUESTA -->
+    <section id="encuesta" class="section">
+      <h2>¿Quién se pone más Pedo?</h2>
+      <p class="section-lead">Los candidatos se anotan solos al dejar su dedicatoria. Si no escribes, no estás en la boleta.</p>
+
+      <div id="encuesta-lista" class="encuesta-lista"></div>
+      <p id="encuesta-status" aria-live="polite"></p>
+    </section>
+
+    <!-- 5. PREGUNTAS FRECUENTES -->
+    <section id="qa" class="section">
+      <h2>Preguntas frecuentes</h2>
+      <p class="section-lead">Todo lo que querías saber y nadie se atrevió a preguntar.</p>
+
+      <div class="qa-list">
+        <details class="qa-item" name="qa">
+          <summary>¿Alberca en invierno?</summary>
+          <p>si, la alberca cuenta con calefacción la cual se prenderá un día antes (si fran se acuerda de ir a prenderla).</p>
+        </details>
+
+        <details class="qa-item" name="qa">
+          <summary>¿¿¿que llevamos para tomar???</summary>
+          <p>lleven el pisto que más les agrade, acá tendremos hielos y vasos</p>
+        </details>
+
+        <details class="qa-item" name="qa" >
+          <summary>¿¿Se rifará una botella??</summary>
+          <p>Si, en algún punto haremos un kahoot y el ganador se llevara una botella.</p>
+        </details>
+
+        <details class="qa-item" name="qa">
+          <summary>¿Se puede fumar en la casa?</summary>
+          <p>No, se fuma afuera y cuidado con sus colillas, de lo contrario se cogen a Fran.</p>
+        </details>
+
+        <details class="qa-item" name="qa">
+          <summary>¿Se puede mear en la alberca?</summary>
+          <p>Recuerdas la escena de son como niños?</p>
+        </details>
+
+        <!-- PLANTILLA EN BLANCO: 
+        <details class="qa-item" name="qa">
+          <summary>Tu pregunta aquí</summary>
+          <p>Tu respuesta aquí</p>
+        </details>
+        -->
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
