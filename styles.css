@@ -991,3 +991,30 @@ img,
 iframe {
   max-width: 100%;
 }
+
+/* ==========================================================
+   17. DATOS DEL EVENTO: ancho completo y apilados en celular
+   ========================================================== */
+
+/* En la portada (columna centrada) el bloque ocupa todo el ancho disponible */
+.event-details {
+  width: 100%;
+  max-width: 680px;
+}
+
+/* Las columnas nunca pasan del ancho disponible */
+.event-details dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+
+/* Celulares: una tarjeta debajo de otra */
+@media (max-width: 520px) {
+  .event-details dl {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .detail-item {
+    padding: 12px 16px;
+  }
+}
